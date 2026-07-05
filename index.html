@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echo | Location Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i data-lucide="radar" class="brand-icon"></i>
+                <h1>Echo</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="my-location">
+                    <i data-lucide="navigation"></i>
+                    <span>My Location</span>
+                </button>
+                <button class="nav-item" data-tab="ip-lookup">
+                    <i data-lucide="globe"></i>
+                    <span>IP / Domain</span>
+                </button>
+                <button class="nav-item" data-tab="tracker-link">
+                    <i data-lucide="link"></i>
+                    <span>Link Generator</span>
+                </button>
+                <button class="nav-item" data-tab="live-logs">
+                    <i data-lucide="activity"></i>
+                    <span>Live Logs</span>
+                    <span class="badge" id="log-count">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Location Intelligence Platform</p>
+                <p class="status"><span class="status-dot"></span> System Online</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Tab: My Location -->
+            <section id="my-location" class="tab-pane active">
+                <header class="section-header">
+                    <h2>Device Geolocation</h2>
+                    <p>Precise hardware-level GPS coordinate extraction.</p>
+                </header>
+                
+                <div class="grid-layout">
+                    <div class="card glass-panel map-container">
+                        <div id="my-map" style="width: 100%; height: 100%;"></div>
+                        <div class="map-overlay loading" id="my-map-overlay">
+                            <div class="spinner"></div>
+                            <p>Awaiting GPS Lock...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass-panel details-panel">
+                        <div class="panel-header">
+                            <h3>Telemetry Data</h3>
+                            <button class="action-btn" id="btn-locate-me"><i data-lucide="crosshair"></i> Acquire Lock</button>
+                        </div>
+                        <div class="data-grid" id="my-telemetry">
+                            <div class="data-item">
+                                <span class="label">Latitude</span>
+                                <span class="value" id="my-lat">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Longitude</span>
+                                <span class="value" id="my-lng">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Accuracy</span>
+                                <span class="value" id="my-acc">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Altitude</span>
+                                <span class="value" id="my-alt">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Speed</span>
+                                <span class="value" id="my-spd">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Heading</span>
+                                <span class="value" id="my-hdg">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: IP Lookup -->
+            <section id="ip-lookup" class="tab-pane">
+                <header class="section-header">
+                    <h2>Network Intelligence</h2>
+                    <p>Trace IP addresses or domains globally.</p>
+                </header>
+                
+                <div class="search-bar glass-panel">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="ip-search-input" placeholder="Enter IP Address (e.g. 8.8.8.8) or Domain (e.g. google.com)">
+                    <button class="primary-btn" id="btn-search-ip">Trace</button>
+                </div>
+
+                <div class="grid-layout">
+                    <div class="card glass-panel details-panel">
+                        <div class="panel-header">
+                            <h3>Network Data</h3>
+                        </div>
+                        <div class="data-grid" id="ip-telemetry">
+                            <div class="data-item full-width">
+                                <span class="label">Target</span>
+                                <span class="value highlight" id="ip-query">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">ISP</span>
+                                <span class="value" id="ip-isp">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Organization</span>
+                                <span class="value" id="ip-org">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Country</span>
+                                <span class="value" id="ip-country">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">City</span>
+                                <span class="value" id="ip-city">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Zip Code</span>
+                                <span class="value" id="ip-zip">--</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="label">Timezone</span>
+                                <span class="value" id="ip-tz">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel map-container">
+                        <div id="ip-map" style="width: 100%; height: 100%;"></div>
+                        <div class="map-overlay" id="ip-map-overlay">
+                            <i data-lucide="map" class="placeholder-icon"></i>
+                            <p>Enter a target to trace location</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Link Generator -->
+            <section id="tracker-link" class="tab-pane">
+                <header class="section-header">
+                    <h2>Tracking Link Generator</h2>
+                    <p>Generate links that harvest geolocation data globally. Hosted tracker file required for cross-device use.</p>
+                </header>
+                
+                <div class="generator-container card glass-panel">
+                    <div class="form-group">
+                        <label>Campaign Name</label>
+                        <input type="text" id="link-campaign" placeholder="e.g., Weather App Disguise" value="Demo Campaign">
+                    </div>
+                    <div class="form-group">
+                        <label>Hosted Base URL (For cross-device tracking)</label>
+                        <input type="url" id="link-base-url" placeholder="e.g., https://your-site.tiiny.site/tracker.html" value="">
+                        <small style="color: var(--text-muted); font-size: 11px; margin-top: 4px;">Upload <code style="background: rgba(255,255,255,0.1); padding: 2px 4px; border-radius: 4px;">tracker.html</code> to a free host like Tiiny.host or GitHub Pages and enter the link here. If blank, falls back to local path.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Disguise Title</label>
+                        <input type="text" id="link-title" placeholder="Page Title" value="Local Weather Radar">
+                    </div>
+                    <div class="form-group">
+                        <label>Post-Capture Redirect URL (Optional)</label>
+                        <input type="url" id="link-redirect" placeholder="https://example.com" value="">
+                    </div>
+                    
+                    <button class="primary-btn full-width" id="btn-generate-link">Generate Payload Link</button>
+                    
+                    <div class="generated-link-box hidden" id="generated-result">
+                        <div class="link-display">
+                            <input type="text" id="output-link" readonly>
+                            <button class="icon-btn" id="btn-copy-link" title="Copy Link"><i data-lucide="copy"></i></button>
+                        </div>
+                        <p class="hint">Send this link to a target. When opened, it will attempt to collect their coordinates and IP.</p>
+                        <a href="#" target="_blank" class="secondary-btn" id="btn-open-link">Open in New Tab</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Live Logs -->
+            <section id="live-logs" class="tab-pane">
+                <header class="section-header">
+                    <h2>Live Tracking Logs</h2>
+                    <p>Real-time data intercepted from active tracking links.</p>
+                    <button class="icon-btn text-danger" id="btn-clear-logs" title="Clear All Logs"><i data-lucide="trash-2"></i></button>
+                </header>
+                
+                <div class="logs-container card glass-panel">
+                    <table class="logs-table" id="logs-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Campaign</th>
+                                <th>IP Address</th>
+                                <th>Location</th>
+                                <th>Coordinates (GPS)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-body">
+                            <!-- Logs injected here -->
+                        </tbody>
+                    </table>
+                    <div class="empty-state" id="logs-empty">
+                        <i data-lucide="inbox"></i>
+                        <p>No active sessions detected.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>
